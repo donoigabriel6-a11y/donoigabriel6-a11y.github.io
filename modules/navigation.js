@@ -6,11 +6,12 @@ export function initNavigation() {
   const navMenu = document.getElementById("nav-menu");
   const navLinks = document.querySelectorAll(".nav-link, .nav-menu-link");
   const sections = document.querySelectorAll("section[id]");
+  const progressBar = document.querySelector(".scroll-progress");
 
   let lastScrollY = 0;
   let ticking = false;
 
-  // Header scroll state
+  // Header scroll state + reading progress bar
   function updateHeader() {
     const scrollY = window.scrollY;
 
@@ -18,6 +19,12 @@ export function initNavigation() {
       header.classList.add("scrolled");
     } else {
       header.classList.remove("scrolled");
+    }
+
+    if (progressBar) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      progressBar.style.transform = `scaleX(${progress})`;
     }
 
     lastScrollY = scrollY;

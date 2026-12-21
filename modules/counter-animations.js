@@ -53,6 +53,7 @@ export function initCounterAnimations() {
     const duration = 2000;
     const startTime = performance.now();
     const suffix = el.dataset.suffix || '';
+    el.dataset.animating = 'true';
 
     function updateCounter(currentTime) {
       const elapsed = currentTime - startTime;
@@ -61,11 +62,15 @@ export function initCounterAnimations() {
       // Easing function (easeOutExpo)
       const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
 
-      const current = Math.floor(eased * target);
-      el.textContent = current.toLocaleString() + suffix;
-
       if (progress < 1) {
+        const current = Math.floor(eased * target);
+        el.textContent = current.toLocaleString() + suffix;
         requestAnimationFrame(updateCounter);
+      } else {
+        // Re-read data-count: live data (e.g. repo total) may have changed mid-animation.
+        const finalTarget = parseInt(el.dataset.count, 10);
+        el.textContent = (Number.isFinite(finalTarget) ? finalTarget : target).toLocaleString() + suffix;
+        delete el.dataset.animating;
       }
     }
 

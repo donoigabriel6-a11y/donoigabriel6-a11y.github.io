@@ -53,6 +53,27 @@ export function initGithubLive() {
     return "just now";
   }
 
+  // Update the little "Live · synced …" status next to the project count.
+  function setSyncStatus(state, text) {
+    const wrap = document.querySelector(".projects-live");
+    const label = document.querySelector("[data-live-sync]");
+    if (label && text) label.textContent = text;
+    if (!wrap) return;
+    wrap.classList.toggle("is-live", state === "live");
+    wrap.classList.toggle("is-error", state === "error");
+    wrap.classList.toggle("is-loading", state === "loading");
+    wrap.title =
+      state === "live"
+        ? "Star counts, forks, licenses and links refresh automatically from the GitHub API"
+        : state === "error"
+          ? "GitHub API unreachable — showing the last known values"
+          : "Connecting to GitHub…";
+  }
+
+  function formatClock(date) {
+    return date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
   // Announce live star changes to screen readers (status region in index.html).
   function announce(message) {
     const el = document.querySelector("[data-live-status]");
@@ -131,19 +152,33 @@ export function initGithubLive() {
       }
     });
 
-    // Project cards: keep the star counts and "updated" dates live.
+    // Project cards: keep stars, forks, licenses, demo links and "updated"
+    // dates live, and refresh the data-* values used for sorting.
     document.querySelectorAll(".project-card[data-repo]").forEach((card) => {
       const repo = byName.get(card.dataset.repo.toLowerCase());
       if (!repo) return;
+      const stars = Math.max(0, Number(repo.stargazers_count) || 0);
+      const forks = Math.max(0, Number(repo.forks_count) || 0);
+      const fullName = repo.full_name || `${OWNER}/${repo.name}`;
+
       const countEl = card.querySelector("[data-stars]");
       if (countEl) {
-        applyStars(
-          countEl,
-          card.querySelector(".project-card-stars"),
-          repo.stargazers_count,
-          repo.full_name || `${OWNER}/${repo.name}`
-        );
+        applyStars(countEl, card.querySelector(".project-card-stars"), stars, fullName);
       }
+      card.dataset.starCount = String(stars);
+
+      const forksEl = card.querySelector("[data-forks]");
+      if (forksEl) {
+        forksEl.textContent = String(forks);
+        const forkWrap = card.querySelector(".project-card-forks");
+        if (forkWrap) {
+          forkWrap.setAttribute("aria-label", `${forks} fork${forks === 1 ? "" : "s"}`);
+          forkWrap.title = `Live fork count from GitHub (${fullName})`;
+        }
+      }
+      card.dataset.forkCount = String(forks);
+
+      if (repo.pushed_at) card.dataset.pushed = repo.pushed_at;
       const updatedEl = card.querySelector("[data-updated]");
       if (updatedEl) {
         const rel = formatRelative(repo.pushed_at);
@@ -152,7 +187,58 @@ export function initGithubLive() {
           updatedEl.title = `Last pushed ${new Date(repo.pushed_at).toLocaleString()}`;
         }
       }
+
+      const licEl = card.querySelector("[data-license]");
+      if (licEl) {
+        const spdx =
+          repo.license && repo.license.spdx_id && repo.license.spdx_id !== "NOASSERTION"
+            ? repo.license.spdx_id
+            : "";
+        licEl.textContent = spdx;
+        licEl.hidden = !spdx;
+        card.dataset.licenseId = spdx;
+      }
+
+      // Demo link: keep an existing one up to date, create it if GitHub
+      // reports a homepage for a card that didn't have one, remove it if not.
+      const linksEl = card.querySelector(".project-card-links");
+      let demoEl = card.querySelector("[data-demo]");
+      const home = typeof repo.homepage === "string" ? repo.homepage.trim() : "";
+      const validHome = /^https?:\/\//i.test(home) ? home : "";
+      if (validHome) {
+        if (!demoEl && linksEl) {
+          demoEl = document.createElement("a");
+          demoEl.className = "project-card-demo";
+          demoEl.dataset.demo = "";
+          demoEl.target = "_blank";
+          demoEl.rel = "noopener";
+          demoEl.textContent = "Live demo";
+          linksEl.insertBefore(demoEl, linksEl.firstChild);
+        }
+        if (demoEl) {
+          demoEl.href = validHome;
+          demoEl.setAttribute("aria-label", `${repo.name} live demo (opens in a new tab)`);
+        }
+      } else if (demoEl) {
+        demoEl.remove();
+      }
+      card.dataset.homepage = validHome;
     });
+
+    // Public repo total shown in the hero stat, projects button and footer.
+    const total = repos.length;
+    if (total > 0) {
+      document.querySelectorAll("[data-repo-total]").forEach((el) => {
+        el.dataset.count = String(total);
+        if (el.dataset.animating !== "true") el.textContent = total.toLocaleString();
+      });
+      document.querySelectorAll("[data-repo-total-text]").forEach((el) => {
+        el.textContent = total.toLocaleString();
+      });
+    }
+
+    // Let the projects explorer re-sort / re-count with the fresh values.
+    document.dispatchEvent(new CustomEvent("github:updated"));
 
     // Contact terminal: the repo rows show stars + last push too.
     document.querySelectorAll("[data-terminal-repo]").forEach((el) => {
@@ -214,6 +300,8 @@ export function initGithubLive() {
     timer = setTimeout(refresh, Math.max(250, ms));
   }
 
+  let hasSynced = false;
+
   async function refresh() {
     if (destroyed || inFlight || isHidden()) return;
     const t = now();
@@ -230,13 +318,24 @@ export function initGithubLive() {
     inFlight = true;
     lastAttempt = t;
     let next = POLL_MS;
+    if (!hasSynced) setSyncStatus("loading", "Connecting to GitHub…");
 
     try {
       const repos = await getRepos();
-      if (!destroyed && repos.length > 0) applyRepos(repos);
+      if (!destroyed && repos.length > 0) {
+        applyRepos(repos);
+        hasSynced = true;
+        setSyncStatus("live", `Live \u00b7 synced ${formatClock(new Date())}`);
+      }
     } catch (err) {
       // Keep last-known numbers; retry after backoff or a longer interval.
       next = backoffUntil > now() ? backoffUntil - now() : POLL_MS * 2;
+      if (!destroyed) {
+        setSyncStatus(
+          "error",
+          hasSynced ? "Offline \u00b7 showing last sync" : "Offline \u00b7 showing cached data"
+        );
+      }
     } finally {
       inFlight = false;
     }

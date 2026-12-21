@@ -49,10 +49,11 @@
   <a class="skip-link" href="#main-content">Skip to content</a>
   <p class="sr-only" role="status" aria-live="polite" data-live-status></p>
   <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"></div>
 
   <header class="header" role="banner">
     <nav class="nav" aria-label="Main navigation">
-      <a href="#" class="logo" aria-label="grfn Home">
+      <a href="#" class="logo" aria-label="grfn dev — home">
         <span class="logo-mark" aria-hidden="true"></span>
         <span class="logo-text">grfn</span>
         <span class="logo-tag">dev</span>
@@ -122,7 +123,7 @@
         </div>
         <div class="hero-stats" data-reveal>
           <div class="stat">
-            <span class="stat-value" data-count="31">0</span>
+            <span class="stat-value" data-count="31" data-repo-total>0</span>
             <span class="stat-label">Repositories</span>
           </div>
           <div class="stat">
@@ -152,6 +153,26 @@
           <p class="section-badge">Pinned Repositories</p>
           <h2 id="projects-title" class="section-title">Featured work</h2>
         </header>
+        <div class="projects-controls" data-reveal>
+          <div class="projects-search">
+            <svg class="projects-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="search" id="projects-search" class="projects-search-input"
+                   placeholder="Search projects, topics, languages…"
+                   aria-label="Search projects" autocomplete="off" spellcheck="false">
+            <button type="button" class="projects-search-clear" aria-label="Clear search" hidden>&times;</button>
+            <kbd class="projects-search-kbd" aria-hidden="true">/</kbd>
+          </div>
+          <label class="projects-sort">
+            <span class="sr-only">Sort projects</span>
+            <select id="projects-sort" class="projects-sort-select">
+              <option value="featured">Sort: Featured</option>
+              <option value="stars">Sort: Most stars</option>
+              <option value="updated">Sort: Recently updated</option>
+            </select>
+          </label>
+        </div>
         <div class="projects-filter" role="group" aria-label="Filter projects by language">
           <button class="filter-btn active" type="button" aria-pressed="true" data-filter="all">All</button>
           <button class="filter-btn" type="button" aria-pressed="false" data-filter="rust">Rust</button>
@@ -160,14 +181,23 @@
           <button class="filter-btn" type="button" aria-pressed="false" data-filter="python">Python</button>
           <button class="filter-btn" type="button" aria-pressed="false" data-filter="c">C</button>
         </div>
+        <div class="projects-status">
+          <span class="projects-count" data-projects-count role="status" aria-live="polite">Showing 6 of 6 projects</span>
+          <span class="projects-live" title="Star counts, licenses and links refresh automatically from the GitHub API">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span data-live-sync>Connecting to GitHub…</span>
+          </span>
+        </div>
         <div class="projects-grid" id="projects-grid">
         </div>
         <p class="projects-empty" id="projects-empty" hidden>
-          No public repos in this language yet — <a href="https://github.com/donoigabriel6-a11y?tab=repositories" target="_blank" rel="noopener">browse all repositories</a>.
+          <span data-empty-text>No projects match.</span>
+          <button type="button" class="projects-empty-clear" data-clear-filters>Reset filters</button>
+          <a href="https://github.com/donoigabriel6-a11y?tab=repositories" target="_blank" rel="noopener">Browse all repositories</a>
         </p>
         <div class="projects-footer" data-reveal>
           <a href="https://github.com/donoigabriel6-a11y?tab=repositories" target="_blank" rel="noopener" class="btn btn-secondary btn-large" data-magnetic>
-            <span>View All 31 Repositories</span>
+            <span>View All <span data-repo-total-text>31</span> Repositories</span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M5 12h14M12 5l7 7-7 7"/>
             </svg>
@@ -333,7 +363,7 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="#" class="logo" aria-label="grfn Home">
+          <a href="#" class="logo" aria-label="grfn dev — home">
             <span class="logo-mark" aria-hidden="true"></span>
             <span class="logo-text">grfn</span>
             <span class="logo-tag">dev</span>
@@ -347,15 +377,15 @@
         </div>
         <nav class="footer-nav" aria-label="Footer navigation">
           <div class="footer-nav-col">
-            <h4>Repositories</h4>
+            <h3>Repositories</h3>
             <ul>
               <li><a href="#projects">Pinned</a></li>
-              <li><a href="https://github.com/donoigabriel6-a11y?tab=repositories" target="_blank" rel="noopener">All 31 Repos</a></li>
+              <li><a href="https://github.com/donoigabriel6-a11y?tab=repositories" target="_blank" rel="noopener">All <span data-repo-total-text>31</span> Repos</a></li>
               <li><a href="https://github.com/donoigabriel6-a11y?tab=stars" target="_blank" rel="noopener">Starred</a></li>
             </ul>
           </div>
           <div class="footer-nav-col">
-            <h4>Stack</h4>
+            <h3>Stack</h3>
             <ul>
               <li><a href="#skills">Languages</a></li>
               <li><a href="#skills">Tools</a></li>
@@ -363,7 +393,7 @@
             </ul>
           </div>
           <div class="footer-nav-col">
-            <h4>About</h4>
+            <h3>About</h3>
             <ul>
               <li><a href="#about">Profile</a></li>
               <li><a href="https://github.com/donoigabriel6-a11y?tab=achievements" target="_blank" rel="noopener">Achievements</a></li>
