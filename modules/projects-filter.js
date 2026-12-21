@@ -18,8 +18,9 @@ export function initProjectsFilter() {
 
       // Update active button
       filterButtons.forEach((b) => {
-        b.classList.toggle("active", b.dataset.filter === filter);
-        b.setAttribute("aria-selected", b.dataset.filter === filter);
+        const on = b.dataset.filter === filter;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
       });
 
       currentFilter = filter;
@@ -47,10 +48,12 @@ export function initProjectsFilter() {
 
     // Wait for fade out, then rearrange and fade in
     setTimeout(() => {
+      let shown = 0;
       projectCards.forEach((card) => {
         const matches = filter === "all" || card.dataset.language === filter;
 
         if (matches) {
+          shown++;
           card.style.display = "";
           // Force reflow
           card.offsetHeight;
@@ -63,17 +66,19 @@ export function initProjectsFilter() {
         }
       });
 
+      // Explain an empty result instead of leaving a blank grid.
+      const empty = document.getElementById("projects-empty");
+      if (empty) empty.hidden = shown > 0;
+
       isAnimating = false;
     }, 300);
   }
 
-  // Keyboard support for filter buttons
+  // Keyboard support for filter buttons (buttons already activate on
+  // Enter/Space natively; keep Space from scrolling the page).
   filterButtons.forEach((btn) => {
     btn.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        btn.click();
-      }
+      if (e.key === " ") e.preventDefault();
     });
   });
 }

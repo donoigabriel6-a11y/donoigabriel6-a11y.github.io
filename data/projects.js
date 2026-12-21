@@ -1,4 +1,4 @@
-// Projects data - from GitHub profile
+﻿// Projects data - from GitHub profile
 
 export const projectsData = [
   {
@@ -6,6 +6,7 @@ export const projectsData = [
     title: "ProsperoBlox",
     language: "c",
     stars: 4,
+    pushed: "2026-12-18T19:09:45Z",
     description: "[PPSA90001] ProsperoBlox — a native Android Roblox client for jailbroken PS5s. Built on the Hydroid loader. Not affiliated with Roblox Corporation.",
     topics: ["PS5", "Android", "Roblox", "Homebrew", "Hydroid"]
   },
@@ -14,6 +15,7 @@ export const projectsData = [
     title: "Vivify-Quest-Port",
     language: "cpp",
     stars: 3,
+    pushed: "2026-11-07T22:27:25Z",
     description: "Vivify ported to Quest! Forked from trail-b1az3r/vivify-quest — bringing PC mod features to standalone VR.",
     topics: ["Quest", "VR", "Port", "Modding", "C++"]
   },
@@ -22,6 +24,7 @@ export const projectsData = [
     title: "FreeSabers",
     language: "cpp",
     stars: 1,
+    pushed: "2026-11-15T21:38:58Z",
     description: "A custom saber mod like ReeSabers still being developed for Beat Saber Quest version 1.40.8.",
     topics: ["Beat Saber", "Quest", "Mod", "Custom Sabers"]
   },
@@ -30,6 +33,7 @@ export const projectsData = [
     title: "Replay4Vivify",
     language: "c",
     stars: 2,
+    pushed: "2026-11-25T18:09:35Z",
     description: "Replay Mod made to work with trail-b1az3r vivify port! Record and replay your gameplay.",
     topics: ["Replay", "Vivify", "Quest", "Recording"]
   },
@@ -38,6 +42,7 @@ export const projectsData = [
     title: "OfflineLauncher",
     language: "rust",
     stars: 1,
+    pushed: "2026-11-22T18:09:13Z",
     description: "An open source Minecraft launcher with offline account support. Work in progress — built with Rust.",
     topics: ["Minecraft", "Launcher", "Rust", "Offline", "Open Source"]
   },
@@ -46,8 +51,8 @@ export const projectsData = [
     title: "BSAudioLink-tesy",
     language: "csharp",
     stars: 2,
+    pushed: "2026-11-14T16:24:57Z",
     description: "BSAudioLink ported to 1.40.8 Quest! Forked from Aeroluna/BSAudioLink — custom audio for Beat Saber.",
     topics: ["Beat Saber", "Quest", "Audio", "C#", "Mod"]
   }
 ];
-

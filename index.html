@@ -4,13 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="grfn — Full-stack developer building tools for gaming, accessibility & homebrew. Rust, C++, TypeScript, Python.">
+  <meta name="theme-color" content="#07090e">
   <title>grfn — Developer Portfolio</title>
+  <link rel="canonical" href="https://donoigabriel6-a11y.github.io/">
+
+  <!-- Open Graph / social cards -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="grfn">
+  <meta property="og:title" content="grfn — Developer Portfolio">
+  <meta property="og:description" content="Full-stack developer building tools for gaming, accessibility & homebrew. Rust, C++, TypeScript, Python.">
+  <meta property="og:url" content="https://donoigabriel6-a11y.github.io/">
+  <meta property="og:image" content="https://donoigabriel6-a11y.github.io/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="grfn — developer portfolio. Vibecoder building for gaming & accessibility.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="grfn — Developer Portfolio">
+  <meta name="twitter:description" content="Full-stack developer building tools for gaming, accessibility & homebrew. Rust, C++, TypeScript, Python.">
+  <meta name="twitter:image" content="https://donoigabriel6-a11y.github.io/assets/og-card.png">
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://api.github.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "grfn",
+    "alternateName": "donoigabriel6-a11y",
+    "url": "https://donoigabriel6-a11y.github.io/",
+    "sameAs": ["https://github.com/donoigabriel6-a11y"],
+    "jobTitle": "Full-stack developer",
+    "description": "Full-stack developer building tools for gaming, accessibility & homebrew.",
+    "knowsAbout": ["Rust", "C++", "C#", "TypeScript", "Python", "Game modding", "Accessibility tooling", "Homebrew"]
+  }
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <p class="sr-only" role="status" aria-live="polite" data-live-status></p>
   <div class="cursor-glow" aria-hidden="true"></div>
 
   <header class="header" role="banner">
@@ -47,7 +84,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-bg" aria-hidden="true">
         <div class="hero-gradient"></div>
@@ -97,7 +134,7 @@
             <span class="stat-label">Languages</span>
           </div>
           <div class="stat">
-            <span class="stat-value" data-count="5">0</span>
+            <span class="stat-value" data-count="6">0</span>
             <span class="stat-label">Pinned Projects</span>
           </div>
         </div>
@@ -115,16 +152,19 @@
           <p class="section-badge">Pinned Repositories</p>
           <h2 id="projects-title" class="section-title">Featured work</h2>
         </header>
-        <div class="projects-filter" role="tablist" aria-label="Filter by language">
-          <button class="filter-btn active" role="tab" aria-selected="true" data-filter="all">All</button>
-          <button class="filter-btn" role="tab" aria-selected="false" data-filter="rust">Rust</button>
-          <button class="filter-btn" role="tab" aria-selected="false" data-filter="cpp">C++</button>
-          <button class="filter-btn" role="tab" aria-selected="false" data-filter="csharp">C#</button>
-          <button class="filter-btn" role="tab" aria-selected="false" data-filter="python">Python</button>
-          <button class="filter-btn" role="tab" aria-selected="false" data-filter="c">C</button>
+        <div class="projects-filter" role="group" aria-label="Filter projects by language">
+          <button class="filter-btn active" type="button" aria-pressed="true" data-filter="all">All</button>
+          <button class="filter-btn" type="button" aria-pressed="false" data-filter="rust">Rust</button>
+          <button class="filter-btn" type="button" aria-pressed="false" data-filter="cpp">C++</button>
+          <button class="filter-btn" type="button" aria-pressed="false" data-filter="csharp">C#</button>
+          <button class="filter-btn" type="button" aria-pressed="false" data-filter="python">Python</button>
+          <button class="filter-btn" type="button" aria-pressed="false" data-filter="c">C</button>
         </div>
         <div class="projects-grid" id="projects-grid">
         </div>
+        <p class="projects-empty" id="projects-empty" hidden>
+          No public repos in this language yet — <a href="https://github.com/donoigabriel6-a11y?tab=repositories" target="_blank" rel="noopener">browse all repositories</a>.
+        </p>
         <div class="projects-footer" data-reveal>
           <a href="https://github.com/donoigabriel6-a11y?tab=repositories" target="_blank" rel="noopener" class="btn btn-secondary btn-large" data-magnetic>
             <span>View All 31 Repositories</span>

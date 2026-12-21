@@ -59,10 +59,21 @@ export function initNavigation() {
 
       if (scrollPos >= top && scrollPos < top + height) {
         navLinks.forEach((link) => {
-          link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
+          const isActive = link.getAttribute("href") === `#${id}`;
+          link.classList.toggle("active", isActive);
+          if (isActive) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
         });
       }
     });
+
+    // At the very top (hero) no section link is current.
+    if (window.scrollY + 120 < (sections[0]?.offsetTop ?? Infinity)) {
+      navLinks.forEach((link) => {
+        link.classList.remove("active");
+        link.removeAttribute("aria-current");
+      });
+    }
   }
 
   // Close the mobile menu when an in-page link is chosen.

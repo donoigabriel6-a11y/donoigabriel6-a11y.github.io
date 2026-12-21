@@ -33,6 +33,36 @@ export function initGithubLive() {
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   }
 
+  // "Updated 3 days ago" style relative dates for the project cards.
+  function formatRelative(iso) {
+    const t = new Date(iso).getTime();
+    if (Number.isNaN(t)) return "";
+    const diff = Math.max(0, Date.now() - t);
+    const units = [
+      [31536000000, "year"],
+      [2592000000, "month"],
+      [604800000, "week"],
+      [86400000, "day"],
+      [3600000, "hour"],
+      [60000, "minute"],
+    ];
+    for (const [ms, unit] of units) {
+      const n = Math.floor(diff / ms);
+      if (n >= 1) return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(-n, unit);
+    }
+    return "just now";
+  }
+
+  // Announce live star changes to screen readers (status region in index.html).
+  function announce(message) {
+    const el = document.querySelector("[data-live-status]");
+    if (!el) return;
+    el.textContent = "";
+    setTimeout(() => {
+      el.textContent = message;
+    }, 80);
+  }
+
   function updateStarsLabel(wrap, count, fullName) {
     if (!wrap) return;
     wrap.title = `Live star count from GitHub (${fullName})`;
@@ -88,6 +118,8 @@ export function initGithubLive() {
     } else {
       animateNumber(countEl, prev, next);
       bump(wrap, next < prev);
+      const shortName = fullName.split("/").pop();
+      announce(`${shortName} now has ${next} GitHub star${next === 1 ? "" : "s"}.`);
     }
   }
 
@@ -99,18 +131,27 @@ export function initGithubLive() {
       }
     });
 
-    // Project cards: keep the star counts live.
+    // Project cards: keep the star counts and "updated" dates live.
     document.querySelectorAll(".project-card[data-repo]").forEach((card) => {
       const repo = byName.get(card.dataset.repo.toLowerCase());
       if (!repo) return;
       const countEl = card.querySelector("[data-stars]");
-      if (!countEl) return;
-      applyStars(
-        countEl,
-        card.querySelector(".project-card-stars"),
-        repo.stargazers_count,
-        repo.full_name || `${OWNER}/${repo.name}`
-      );
+      if (countEl) {
+        applyStars(
+          countEl,
+          card.querySelector(".project-card-stars"),
+          repo.stargazers_count,
+          repo.full_name || `${OWNER}/${repo.name}`
+        );
+      }
+      const updatedEl = card.querySelector("[data-updated]");
+      if (updatedEl) {
+        const rel = formatRelative(repo.pushed_at);
+        if (rel) {
+          updatedEl.textContent = `Updated ${rel}`;
+          updatedEl.title = `Last pushed ${new Date(repo.pushed_at).toLocaleString()}`;
+        }
+      }
     });
 
     // Contact terminal: the repo rows show stars + last push too.
