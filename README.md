@@ -6,7 +6,7 @@ Personal portfolio for **grfn** ([@donoigabriel6-a11y](https://github.com/donoig
 
 ## Features
 
-- **Hacker-text code background** — hidden code lights up in blue around the cursor on a canvas behind the page, with click bursts, touch trails, and an idle drift for reduced pointer activity.
+- **Hacker-text code background** — full-width hidden code fills the background across every row and column, but stays invisible until the pointer passes over it; letters light up in blue around the cursor with click bursts and touch trails.
 - **Live GitHub sync** — star counts, forks, licenses, "updated" dates, demo links, repo totals and the contact terminal stay in sync with the GitHub API (ETag revalidation, pauses when the tab is hidden, catches up on focus/online). A status line shows when the last sync happened.
 - **Projects explorer** — search across names, descriptions, topics and languages with match highlighting (`/` focuses the box, `Esc` clears), language filter chips with live counts, sort by featured / most stars / recently updated, shareable URL state (`?q=…&lang=…&sort=…`), and an empty state with a reset button.
 - **Project cards** — clickable titles, fork + star counts, license chips, live demo links when a repo has a homepage, and relative "updated" dates.

@@ -1,9 +1,8 @@
-// Code background — hidden code text that lights up around the cursor.
-// Modelled on the "hacker text" canvas at ojailbreaks.com: make-believe code
-// is laid out in columns behind the whole page. Wherever the pointer goes,
-// letters near it flicker through random characters, settle into the code in
-// blue, then fade out behind it. A click sends out a burst. When the pointer
-// rests, a soft light drifts slowly across on its own. Off for reduced motion.
+// Code background — hidden code text behind the whole page, laid out in
+// full-width rows so a revealed patch reads as continuous code rather than
+// stripes. Wherever the pointer hovers, letters near it flicker through random
+// characters, settle into blue, then fade out behind it. A click sends out a
+// burst. Off for reduced motion.
 
 export function initCodeReveal() {
   if (!document.body || document.querySelector(".hackfx") || !window.requestAnimationFrame) return;
@@ -58,10 +57,9 @@ export function initCodeReveal() {
 
   const NOISE = "01<>{}[]()/\\|=+-*_;:.$#&%!?~^abcdefxyz0123456789ABCDEF";
   const FONT = 13;
+  const FONT_SPEC = `400 ${FONT}px "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace`;
   const ROW = 18;
-  const BLOCK = 64; // columns per code column-block
   const RADIUS = 115;
-  const IDLE_MS = 2500;
   const FADE_MS = 450;
   const RING = 512; // row ring buffer: lit rows above the viewport are recycled
   const COLOR_BRIGHT = "#60a5fa";
@@ -89,6 +87,12 @@ export function initCodeReveal() {
   let noise = new Uint8Array(0);
   const owner = new Int32Array(RING).fill(-1);
 
+  // Each source line repeats across the full viewport width, and non-empty
+  // lines cycle down every row, so any revealed patch is filled with code
+  // instead of leaving blank column gaps.
+  let rowText = [];
+  const LINES = SRC.map((line) => line.replace(/\s+$/, "")).filter((line) => line.length > 0);
+
   // Pointer / touch state
   let mx = 0;
   let my = 0;
@@ -96,9 +100,15 @@ export function initCodeReveal() {
   let ly = 0;
   let over = false;
   let hasLast = false;
-  let lastMove = -1e9;
   const bursts = [];
-  const now = () => performance.now();
+
+  function buildRows() {
+    rowText = LINES.map((line) => {
+      let s = line;
+      while (s.length < cols) s += "  " + line;
+      return s.slice(0, cols);
+    });
+  }
 
   function layout() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -107,7 +117,7 @@ export function initCodeReveal() {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.font = `400 ${FONT}px "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace`;
+    ctx.font = FONT_SPEC;
     ctx.textBaseline = "top";
 
     cw = Math.ceil(ctx.measureText("0").width) + 1;
@@ -119,14 +129,14 @@ export function initCodeReveal() {
     flick = new Uint8Array(cols * RING);
     noise = new Uint8Array(cols * RING);
     owner.fill(-1);
+
+    buildRows();
   }
 
-  // The character of the hidden code at column c, row (page row). Code blocks
-  // are BLOCK columns wide, each starting a little further into the script.
+  // The character of the hidden code at column c, page row.
   function codeAt(c, row) {
-    const line = SRC[(row + Math.floor(c / BLOCK) * 11) % SRC.length];
-    const x = (c % BLOCK) - 3;
-    return x >= 0 && x < line.length ? line[x] : " ";
+    const line = rowText[row % rowText.length] || "";
+    return line.charAt(c);
   }
 
   function heatOf(i, t) {
@@ -198,20 +208,10 @@ export function initCodeReveal() {
     }
   }
 
-  let skip = false;
-
   function frame(t) {
-    const wander = t - lastMove > IDLE_MS;
-
-    // Idle drift: draw at half rate, and skip alternate frames entirely.
-    if (wander && (skip = !skip)) {
-      requestAnimationFrame(frame);
-      return;
-    }
-
     const sy = window.scrollY || window.pageYOffset || 0;
 
-    if (!wander) {
+    if (over) {
       const y = my + sy;
       if (hasLast) stroke(lx, ly, mx, y, RADIUS, 1, t);
       else brush(mx, y, RADIUS, 1, t);
@@ -220,14 +220,6 @@ export function initCodeReveal() {
       hasLast = true;
     } else {
       hasLast = false;
-      const s = t / 1000;
-      brush(
-        W * (0.5 + 0.4 * Math.sin(s * 0.21)),
-        sy + H * (0.48 + 0.34 * Math.sin(s * 0.29 + 1.3)),
-        RADIUS * 1.1,
-        0.5,
-        t
-      );
     }
 
     while (bursts.length) {
@@ -282,20 +274,9 @@ export function initCodeReveal() {
     "pointermove",
     (e) => {
       if (e.pointerType === "touch") return;
-      if (now() - lastMove > 200) hasLast = false;
       mx = e.clientX;
       my = e.clientY;
       over = true;
-      lastMove = now();
-    },
-    { passive: true }
-  );
-
-  // Scrolling with the mouse over the page moves the page under the pointer.
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (over) lastMove = now();
     },
     { passive: true }
   );
@@ -308,7 +289,6 @@ export function initCodeReveal() {
         mx = e.clientX;
         my = e.clientY;
         over = true;
-        lastMove = now();
       }
     },
     { passive: true }
@@ -317,7 +297,6 @@ export function initCodeReveal() {
   document.documentElement.addEventListener("mouseleave", () => {
     over = false;
     hasLast = false;
-    lastMove = -1e9;
   });
 
   // Phones: a finger leaves a trail as it scrolls and for a moment after.
@@ -330,7 +309,6 @@ export function initCodeReveal() {
         mx = t.clientX;
         my = t.clientY;
         over = true;
-        lastMove = now();
       }
     },
     { passive: true }
@@ -343,7 +321,6 @@ export function initCodeReveal() {
       if (t) {
         mx = t.clientX;
         my = t.clientY;
-        lastMove = now();
       }
     },
     { passive: true }
@@ -353,7 +330,7 @@ export function initCodeReveal() {
     "touchend",
     () => {
       over = false;
-      lastMove = now() - IDLE_MS + 700;
+      hasLast = false;
     },
     { passive: true }
   );
