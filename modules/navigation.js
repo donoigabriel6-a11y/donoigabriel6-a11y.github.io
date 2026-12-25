@@ -64,6 +64,10 @@ export function initNavigation() {
       const height = section.offsetHeight;
       const id = section.getAttribute("id");
 
+      // The showcase sub-project sits between the hero and #projects and has
+      // no nav link of its own — don't clear the active link while it's in view.
+      if (id === "sleigh") return;
+
       if (scrollPos >= top && scrollPos < top + height) {
         navLinks.forEach((link) => {
           const isActive = link.getAttribute("href") === `#${id}`;

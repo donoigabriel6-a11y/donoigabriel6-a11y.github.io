@@ -636,6 +636,35 @@ address {
   transform: translateY(-1px);
 }
 
+/* Festive CTA for the embedded Santa Tracker (sub-project at /santa-tracker/) */
+.btn-sleigh {
+  color: #ffffff;
+  background: linear-gradient(135deg, #c8102e 0%, #d21f3c 55%, #c4320a 100%);
+  box-shadow: 0 8px 28px rgba(224, 36, 61, 0.34);
+}
+
+.btn-sleigh:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 40px rgba(224, 36, 61, 0.5);
+}
+
+.btn-sleigh:active {
+  transform: translateY(-1px);
+}
+
+.btn-sleigh-new {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  color: #b3122b;
+  line-height: 1.15;
+}
+
 .btn-secondary {
   color: var(--color-text);
   background: var(--color-bg-card);
@@ -732,6 +761,258 @@ address {
 @keyframes bounce {
   0%, 100% { transform: translateX(-50%) translateY(0); }
   50% { transform: translateX(-50%) translateY(10px); }
+}
+
+/* Showcase — featured side project (Sleigh · live NORAD Santa Tracker) */
+.showcase {
+  padding: var(--space-2xl) var(--container-padding) var(--space-3xl);
+}
+
+.showcase .section-header {
+  margin-bottom: var(--space-2xl);
+}
+
+.showcase .section-badge {
+  color: #ff9c8a;
+  background: rgba(224, 36, 61, 0.12);
+  border-color: rgba(224, 36, 61, 0.32);
+}
+
+.showcase .section-badge::before {
+  background: #ff5a3c;
+}
+
+.showcase-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  max-width: 1120px;
+  margin: 0 auto;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.showcase-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent, #e0243d 22%, #ffb347 50%, #e0243d 78%, transparent);
+  opacity: 0.9;
+}
+
+.showcase-card:hover {
+  border-color: var(--color-border-light);
+  box-shadow: var(--shadow-xl);
+}
+
+.showcase-media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 22px;
+  background: #080a16;
+  border-right: 1px solid var(--color-border);
+  isolation: isolate;
+}
+
+/* Blurred copy of the preview fills the pane behind the framed screenshot. */
+.showcase-media::before {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  z-index: -2;
+  background: url("assets/santa-tracker.jpg") center / cover no-repeat;
+  filter: blur(30px) saturate(1.25) brightness(0.5);
+  transform: scale(1.12);
+}
+
+.showcase-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(160deg, rgba(5, 6, 15, 0.35), rgba(5, 6, 15, 0.55));
+}
+
+.showcase-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.showcase-media:hover img,
+.showcase-media:focus-visible img {
+  transform: scale(1.03);
+}
+
+.showcase-media:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -4px;
+}
+
+.showcase-live {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(5, 6, 15, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #ffe1e1;
+}
+
+.showcase-live .live-dot {
+  background: #ff4d5e;
+  box-shadow: 0 0 0 3px rgba(255, 77, 94, 0.24);
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+.showcase-body {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 3.4vw, 44px);
+}
+
+.showcase-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--space-md);
+}
+
+.showcase-tags .project-topic {
+  color: var(--color-text-muted);
+}
+
+.showcase-heading {
+  font-family: var(--font-body);
+  font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin-bottom: var(--space-md);
+}
+
+.showcase-desc {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-lg);
+}
+
+.showcase-points {
+  list-style: none;
+  display: grid;
+  gap: 9px;
+  margin: 0 0 var(--space-xl);
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.showcase-points li {
+  position: relative;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.showcase-points li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.48em;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #ff5a3c, #ffb347);
+}
+
+.showcase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: auto;
+}
+
+.showcase-url {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  padding: 5px 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.showcase-note {
+  margin-top: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 1120px) {
+  .showcase-card {
+    grid-template-columns: 1fr;
+    max-width: 760px;
+  }
+  .showcase-media {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .showcase-body {
+    padding: var(--space-lg);
+  }
+}
+
+/* Mobile menu: Santa Tracker entry */
+.nav-menu-sleigh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-menu-live {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: var(--radius-full);
+  background: rgba(224, 36, 61, 0.18);
+  color: #ff9c8a;
+  border: 1px solid rgba(224, 36, 61, 0.35);
+  line-height: 1.15;
 }
 
 .projects {
